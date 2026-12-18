@@ -90,10 +90,9 @@ Install the following before running the project:
 
 ### 1. Clone the repository
 
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd Frigga_MERN_Assessment
-```
+````bash
+git clone https://github.com/sahupratima1322/Expense-Tracker-MERN.git
+cd Expense-Tracker-MERN
 
 ### 2. Backend setup
 
@@ -102,7 +101,7 @@ Open a terminal:
 ```bash
 cd backend
 npm install
-```
+````
 
 Create a `.env` file inside the backend folder:
 
