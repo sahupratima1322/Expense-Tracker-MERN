@@ -1,264 +1,101 @@
-# Expense Tracker – MERN Stack
+# Ledger — MERN expense tracker
 
-A simple and responsive Expense Tracker application built using the MERN stack. It helps users manage their income and expenses, track their balance, and perform CRUD operations.
+Ledger is a personal expense tracker built with MongoDB, Express, React and Node.js. Track income and expenses in INR, check your monthly balance and see which categories account for the most spending.
+
+![December dashboard with fictional transactions and spending by category](docs/dashboard.png)
 
 ## Features
 
-- Add income and expense transactions.
-- View all transactions.
-- Edit existing transactions.
-- Delete transactions with confirmation.
-- Automatically calculate total income, total expenses, and balance.
-- Store transaction data in MongoDB.
-- Validate transaction details on the backend.
-- Display error messages when API requests fail.
-- Responsive user interface.
+- Add income and expenses with a description, amount in INR, category and date.
+- Edit a record or confirm its deletion. The form preserves your entries while you correct validation errors.
+- Switch between all time and a month with recorded activity. Balance equals income minus expenses for that period.
+- Search descriptions and categories or filter by transaction type. These filters narrow the list while keeping the period totals and chart visible.
+- Compare expense categories by amount and percentage on desktop or mobile.
 
-## Technology Stack
+## Run locally
 
-**Frontend**
+Use Node.js 24 with npm, Git and Docker Desktop running Linux containers. Docker Compose starts MongoDB 8.0. The API and React app run directly on your computer.
 
-- React.js
-- Vite
-- Axios
-- HTML
-- CSS
-- JavaScript
-
-**Backend**
-
-- Node.js
-- Express.js
-- Mongoose
-
-**Database**
-
-- MongoDB
-
-**Development Tools**
-
-- Visual Studio Code
-- Code0 AI extension
-- Postman
-- MongoDB Compass
-- Git and GitHub
-
-## Project Structure
-
-```text
-Frigga_MERN_Assessment/
-│
-├── backend/
-│   ├── models/
-│   │   └── Transaction.js
-│   ├── routes/
-│   │   └── transactionRoutes.js
-│   ├── .env
-│   ├── package.json
-│   └── server.js
-│
-├── frontend/
-│   ├── src/
-│   │   ├── App.jsx
-│   │   ├── App.css
-│   │   └── main.jsx
-│   └── package.json
-│
-└── README.md
-```
-
-## Application Architecture
-
-The application follows a client-server architecture.
-
-1. The user interacts with the React frontend.
-2. Axios sends HTTP requests to the Express backend.
-3. Express handles API requests through transaction routes.
-4. Mongoose communicates with MongoDB.
-5. MongoDB stores transaction records.
-6. The backend sends responses to the frontend, which updates the UI.
-
-## Installation and Setup
-
-### Prerequisites
-
-Install the following before running the project:
-
-- Node.js and npm
-- MongoDB Community Server
-- Visual Studio Code
-
-### 1. Clone the repository
-
-````bash
+```powershell
 git clone https://github.com/sahupratima1322/Expense-Tracker-MERN.git
 cd Expense-Tracker-MERN
+docker compose up -d
+npm.cmd --prefix backend ci
+npm.cmd --prefix frontend ci
+```
 
-### 2. Backend setup
+Create `backend/.env` with these two lines. Git ignores this local file.
 
-Open a terminal:
-
-```bash
-cd backend
-npm install
-````
-
-Create a `.env` file inside the backend folder:
-
-```env
+```dotenv
 PORT=5000
 MONGO_URI=mongodb://127.0.0.1:27017/expense_tracker
 ```
 
-Start the backend:
+In one terminal at the repository root, start the API.
 
-```bash
-node server.js
+```powershell
+npm.cmd --prefix backend start
 ```
 
-Expected console messages:
+Once MongoDB connects, start Vite in another terminal at the repository root.
 
-```text
-Server is running on port 5000
-MongoDB Connected Successfully!
+```powershell
+npm.cmd --prefix frontend run dev
 ```
 
-### 3. Frontend setup
+Open the URL printed by Vite, usually [localhost:5173](http://localhost:5173). Add your first transaction to populate the dashboard. If the API fails to connect, run `docker compose ps` and check `backend/.env`. Stop each server with Ctrl+C and use `docker compose stop` to stop MongoDB. The named volume retains the data.
 
-Open another terminal:
+## Architecture
 
-```bash
-cd frontend
-npm install
-npm install axios
-npm run dev
-```
+1. React and Vite render the dashboard in `frontend/src/App.jsx`. The editor handles form input and confirmation. `ledger.js` converts amounts to integer paise for totals and groups expenses for the chart. CSS, Lucide icons and locally bundled Manrope provide the interface.
+2. Axios sends JSON to the Node.js and Express API at `http://127.0.0.1:5000/api/transactions`. Set `VITE_API_URL` to the full collection URL if changing the API port.
+3. Express validates requests in `backend/routes/transactionRoutes.js`. Mongoose applies the transaction schema and timestamps before persisting records in MongoDB. The server waits for the initial database connection before listening.
 
-Open the Vite URL displayed in the terminal, usually:
+| Method | Path | Successful response |
+| --- | --- | --- |
+| GET | /api/transactions | 200 with all records |
+| POST | /api/transactions | 201 with the saved record |
+| PUT | /api/transactions/:id | 200 with the updated record |
+| DELETE | /api/transactions/:id | 200 with confirmation |
 
-```text
-http://localhost:5173
-```
-
-## API Endpoints
-
-Base URL:
-
-```text
-http://localhost:5000/api/transactions
-```
-
-| Method | Endpoint                | Description            |
-| ------ | ----------------------- | ---------------------- |
-| GET    | `/api/transactions`     | Fetch all transactions |
-| POST   | `/api/transactions`     | Add a transaction      |
-| PUT    | `/api/transactions/:id` | Update a transaction   |
-| DELETE | `/api/transactions/:id` | Delete a transaction   |
-
-### Transaction Data
+Example POST or PUT body
 
 ```json
 {
-  "description": "Monthly Salary",
-  "amount": 50000,
-  "type": "income"
+  "description": "Weekly groceries",
+  "amount": 1850.50,
+  "type": "expense",
+  "category": "Food",
+  "date": "2026-12-19"
 }
 ```
 
-The transaction type must be either `income` or `expense`.
-
-## Validation and Error Handling
-
-- Description is required and cannot be empty.
-- Amount must be a valid number greater than zero.
-- Transaction type must be `income` or `expense`.
-- Invalid MongoDB transaction IDs are rejected.
-- Missing transactions return an appropriate not-found response.
-- Backend errors are handled and returned as JSON responses.
+Descriptions must contain 1–100 characters after trimming. Amounts must be positive JSON numbers below ₹1 billion with at most two decimal places. Type must be `income` or `expense`. The API checks supplied calendar dates and categories. Older records without these fields display their creation day and the category Other. Invalid input returns 400, and a missing record returns 404.
 
 ## Testing
 
-The following functionality was manually tested during development:
+With MongoDB running, execute these from the repository root.
 
-- Fetching transactions using GET.
-- Adding transactions using POST.
-- Updating transactions using PUT.
-- Deleting a transaction using DELETE.
-- Connecting the backend to MongoDB.
-- Displaying saved transaction data in the React frontend.
-- Updating the transaction form and summary after editing.
+```powershell
+npm.cmd --prefix backend test
+npm.cmd --prefix frontend run lint
+npm.cmd --prefix frontend run build
+```
 
-Additional testing checklist areas prepared with Code0 include invalid inputs, API error scenarios, database connectivity, and responsive UI checks.
+The Node integration test creates a uniquely named local test database, exercises CRUD, trimming, malformed IDs, missing records and invalid values, then removes that database.
 
-## Code0 AI Usage
+To reproduce a browser check, start with an empty month. Add ₹1,000 in income and ₹250.50 for Food. Verify a ₹749.50 balance. Search for Food and confirm the summary stays unchanged. Edit the expense to ₹300, reload and verify ₹700 remains. Cancel deletion once, then confirm it and verify the balance returns to ₹1,000.
 
-Code0 was used as an AI-assisted development and review tool during the project.
+## Local usage
 
-### Activity 1: Backend Code Review
+Ledger uses a single personal ledger. Keep MongoDB and the API on loopback because the API accepts requests without signing in. The dashboard filters transactions in the browser. Refresh the page to see changes made in another tab.
 
-**Prompt used:**
+## Code0 development activities
 
-"Review my Expense Tracker backend code in transactionRoutes.js. Analyze all four APIs: GET, POST, PUT and DELETE. Check validation, error handling, security and code quality. Explain any issues and suggest improvements. Do not modify my code automatically."
+The [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) supported three development activities.
 
-**How it helped:**
-
-- Reviewed all four CRUD APIs.
-- Identified validation and error-handling improvements.
-- Highlighted security considerations such as authentication and ownership checks.
-- Suggested improvements for code quality.
-
-**Independent verification:** Reviewed the suggestions and manually tested the CRUD APIs using Postman.
-
-### Activity 2: Frontend Code Review
-
-**Prompt used:**
-
-"Review my React Expense Tracker frontend in App.jsx. Analyze form validation, API integration using Axios, state management, error handling, edit and delete functionality, and component structure. Identify bugs and suggest improvements. Do not modify my code automatically."
-
-**How it helped:**
-
-- Reviewed React state management and form handling.
-- Analyzed Axios API integration.
-- Identified possible improvements in error handling and loading states.
-- Suggested improvements for edit and delete functionality and component structure.
-
-**Independent verification:** Reviewed the existing React code and manually verified the application in the browser.
-
-### Activity 3: Testing Checklist
-
-**Prompt used:**
-
-"Analyze my Expense Tracker MERN project and prepare a practical testing checklist for all CRUD APIs and frontend functionality. Include positive test cases, negative test cases, validation tests, MongoDB connectivity checks, and expected results. Do not modify any files or code."
-
-**How it helped:**
-
-- Generated a practical testing checklist.
-- Suggested positive and negative API test cases.
-- Included MongoDB connectivity checks.
-- Suggested frontend and validation test scenarios.
-
-**Independent verification:** Used the checklist as a testing reference and manually verified the main CRUD functionality.
-
-**Note:** Code0 was used for code review and testing guidance. The application code was reviewed and implemented independently.
-
-## Current Limitations
-
-- This is a single-user demonstration application.
-- User authentication and authorization are not implemented.
-- The frontend currently uses a local backend URL.
-- Pagination and transaction filtering are not implemented.
-
-## Future Improvements
-
-- Add user registration and login.
-- Add user-specific transaction records.
-- Add transaction filtering by date and type.
-- Add charts and monthly expense reports.
-- Deploy the application online.
-
-## Author
-
-Developed as part of the Software Developer Intern technical assessment.
-
-**Project:** Expense Tracker  
-**Technology:** MERN Stack
+| Activity | Review focus | Verification |
+| --- | --- | --- |
+| Backend review | Request validation and error handling across all four transaction routes | Tested create, read, update and delete operations in Postman. |
+| React review | Form validation, Axios requests and state updates | Checked transaction creation, editing and deletion in the browser. |
+| Test planning | Valid and invalid inputs, API responses and MongoDB connectivity | Used the checklist for manual testing and identified cases for repeat testing. |

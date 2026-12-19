@@ -1,257 +1,442 @@
-/* Global Styles */
-* {
-  margin: 0;
-  padding: 0;
+﻿* {
   box-sizing: border-box;
 }
-
 body {
-  font-family: Arial, sans-serif;
-  background: #f4f6fb;
-  color: #252b42;
+  margin: 0;
+  background: #f5f7f9;
+  color: #162d36;
+  font:
+    500 14px "Manrope Variable",
+    sans-serif;
 }
-
-.app {
-  min-height: 100vh;
-  max-width: 1500px;
-  margin: auto;
-  padding: 35px;
-}
-
-/* Header */
-.header {
-  text-align: center;
-  margin-bottom: 35px;
-}
-
-.header h1 {
-  font-size: 34px;
-  color: #252b42;
-  margin-bottom: 10px;
-}
-
-.header p {
-  color: #777;
-  font-size: 16px;
-}
-
-/* Summary Cards */
-.summary {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 22px;
-  margin-bottom: 30px;
-}
-
-.card {
-  background: white;
-  padding: 28px;
-  border-radius: 14px;
-  text-align: center;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-  transition: transform 0.2s ease;
-}
-
-.card:hover {
-  transform: translateY(-4px);
-}
-
-.card h3 {
-  color: #777;
-  font-size: 16px;
-  margin-bottom: 15px;
-}
-
-.card h2 {
-  font-size: 28px;
-}
-
-.income {
-  color: #16a36a;
-}
-
-.expense {
-  color: #e34d59;
-}
-
-.balance {
-  color: #4658d8;
-}
-
-/* Add / Edit Transaction Form */
-.form-section {
-  background: white;
-  padding: 30px;
-  border-radius: 14px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-  margin-bottom: 25px;
-}
-
-.form-section h2 {
-  text-align: center;
-  margin-bottom: 25px;
-  color: #252b42;
-  font-size: 25px;
-}
-
-.form-section form {
-  display: flex;
-  gap: 15px;
-  flex-wrap: wrap;
-}
-
-.form-section input,
-.form-section select {
-  padding: 14px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  flex: 1;
-  min-width: 150px;
-  font-size: 15px;
-  outline: none;
-}
-
-.form-section input:focus,
-.form-section select:focus {
-  border-color: #4658d8;
-  box-shadow: 0 0 0 3px rgba(70, 88, 216, 0.1);
-}
-
-.form-section button {
-  background: #4658d8;
-  color: white;
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
   border: none;
-  padding: 14px 22px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 15px;
-  transition: background 0.2s ease;
+  background: none;
+  min-width: 0;
 }
-
-.form-section button:hover {
-  background: #3445bd;
-}
-
-.form-section button[type="button"] {
-  background: #777;
-}
-
-.form-section button[type="button"]:hover {
-  background: #555;
-}
-
-/* Error Message */
-.error {
-  color: #e34d59;
-  margin-top: 15px;
-  text-align: center;
-}
-
-/* Transactions Section */
-.transactions {
-  background: white;
-  padding: 30px;
-  margin-top: 25px;
-  border-radius: 14px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-}
-
-.transactions h2 {
-  margin-bottom: 20px;
-  font-size: 24px;
-}
-
-.transaction-item {
+button,
+.brand,
+.brand span,
+.badge,
+.control,
+article div,
+.legend,
+.entry,
+.row,
+.tabs,
+.tools {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  padding: 18px 10px;
-  border-bottom: 1px solid #eee;
-  flex-wrap: wrap;
 }
-
-.transaction-item span:first-child {
+button,
+select {
+  cursor: pointer;
+}
+button {
+  justify-content: center;
+  padding: 9px;
+  gap: 7px;
+  border-radius: 9px;
+  font-weight: 700;
+  color: #576978;
+}
+button:hover {
+  background: #eaf2f1;
+  color: #075d52;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+.wrap {
+  width: min(1120px, 92%);
+  margin: auto;
+}
+header {
+  background: white;
+  border-bottom: 1px solid #e4e9ef;
+  padding: 17px 0;
+}
+.row {
+  justify-content: space-between;
+  gap: 8px;
+}
+.brand {
+  font-size: 23px;
+  font-weight: 850;
+  letter-spacing: -1px;
+  gap: 10px;
+}
+.brand span,
+.primary,
+[role="status"] {
+  background: #087768;
+  color: white;
+}
+.brand span,
+.badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  justify-content: center;
+  display: inline-flex;
+}
+.brand svg {
+  width: 24px;
+  height: 24px;
+}
+.primary,
+.danger {
+  padding: 12px 17px;
+}
+.primary:hover {
+  background: #05594f;
+  color: white;
+}
+.heading {
+  margin: 32px 0 22px;
+}
+h1,
+h2 {
+  margin: 0;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  font-size: 30px;
+}
+h2 {
+  font-size: 19px;
+}
+h2 span {
+  font-size: 12px;
+  vertical-align: middle;
+  letter-spacing: 0;
+  background: #eef2f5;
+  padding: 3px 8px;
+  border-radius: 20px;
+  margin-left: 5px;
+  color: #586878;
+}
+.cards,
+.panels {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 24px;
+  align-items: start;
+}
+article,
+aside,
+section,
+dialog {
+  background: white;
+  border: 1px solid #e2e8eb;
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: 0 3px 6px #173c4504;
+}
+article {
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+}
+article div {
+  gap: 10px;
+  color: #586976;
+  font-weight: 700;
+}
+article:first-child {
+  background: linear-gradient(110deg, #064941, #0c8271);
+  color: white;
+  border: 0;
+}
+article:first-child:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-radial-gradient(
+    ellipse 68% 128% at 120% 128%,
+    transparent 0 10px,
+    #ffffff21 11px,
+    transparent 12px
+  );
+  mask-image: linear-gradient(100deg, transparent 40%, black);
+}
+article:first-child div {
+  color: white;
+}
+article:first-child .badge {
+  background: #ffffff20;
+}
+article:nth-child(2) .badge {
+  background: #ddf7ec;
+  color: #078460;
+}
+article:last-child .badge {
+  background: #fff0ec;
+  color: #d55435;
+}
+strong {
+  display: block;
+  font-size: clamp(22px, 2.6vw, 34px);
+  margin-top: 13px;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+.panels {
+  grid-template-columns: minmax(0, 2.06fr) minmax(0, 1fr);
+}
+.tools {
+  gap: 12px;
+  margin: 20px 0;
+}
+.control,
+form input,
+form select {
+  border: 1px solid #dce3e8;
+  background: white;
+  border-radius: 10px;
+  padding: 0 12px;
+  height: 42px;
+  gap: 7px;
+}
+.control svg,
+small,
+p {
+  color: #657584;
+}
+.control select,
+.control input {
+  height: 100%;
+  width: 100%;
+}
+.tools label,
+.details,
+.tabs button {
   flex: 1;
+  min-width: 0;
+}
+.tabs {
+  padding: 4px;
+  background: #f1f4f6;
+  border-radius: 10px;
+}
+.tabs button {
+  font-size: 13px;
+  text-transform: capitalize;
+  padding: 8px 13px;
+}
+[aria-pressed="true"] {
+  background: white;
+  color: #00695c;
+  box-shadow: 0 1px 4px #1122331a;
+}
+.entry {
+  border-top: 1px solid #edf0f2;
+  padding: 16px 0;
+  gap: 5px;
+}
+.entry:last-child {
+  padding-bottom: 0;
+}
+.details {
+  margin: 0 9px;
+  overflow-wrap: anywhere;
+}
+small {
+  display: block;
+  font-size: 12px;
+  margin-top: 4px;
+}
+.income {
+  color: #00815e;
+}
+.expense {
+  color: #b84732;
+}
+.entry button {
+  padding: 8px;
+  color: #687b88;
+}
+.entry button:last-child:hover,
+[role="alert"] {
+  color: #b83227;
+}
+.entry button svg {
+  width: 16px;
+}
+.entry > b {
+  margin-right: 10px;
+}
+.ring,
+.ring div {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  border-radius: 50%;
+}
+.ring {
+  width: 186px;
+  height: 186px;
+  margin: 24px auto;
+}
+.ring div {
+  background: white;
+  width: 146px;
+  height: 146px;
+  padding: 8px;
+}
+.ring strong {
+  font-size: 20px;
+  margin: 2px 0;
+}
+.legend {
+  gap: 9px;
+  padding: 10px 0;
+}
+.legend small {
+  margin: 0;
+}
+.legend b {
+  margin-left: auto;
+}
+i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.empty {
+  text-align: center;
+  padding: 50px 0;
+}
+.empty button {
+  margin: auto;
+}
+.empty svg {
+  width: 40px;
+  height: 40px;
+  color: #087768;
+  margin-bottom: 10px;
+}
+dialog {
+  width: min(420px, 94%);
+  color: inherit;
+}
+dialog::backdrop {
+  background: #09273280;
+}
+form {
+  display: grid;
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+form label {
+  font-weight: 700;
+}
+form input,
+form select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
   font-weight: 500;
 }
-
-.transaction-item .income,
-.transaction-item .expense {
-  font-weight: bold;
-  font-size: 17px;
-}
-
-/* Edit and Delete Buttons */
-.transaction-item button {
-  border: none;
-  padding: 9px 17px;
-  border-radius: 6px;
-  cursor: pointer;
+.danger,
+.danger:hover {
+  background: #ba392b;
   color: white;
-  font-size: 14px;
-  transition: background 0.2s ease;
 }
-
-.transaction-item button:not(.delete-button) {
-  background: #4658d8;
+[role="status"] {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 20px;
+  border-radius: 12px;
 }
-
-.transaction-item button:not(.delete-button):hover {
-  background: #3445bd;
-}
-
-.delete-button {
-  background: #e34d59;
-}
-
-.delete-button:hover {
-  background: #c83240;
-}
-
-/* Empty Transaction Message */
-.transactions p {
-  color: #777;
-  text-align: center;
-  padding: 15px;
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-  .app {
-    padding: 18px;
+@media (max-width: 940px) {
+  .panels {
+    grid-template-columns: 100%;
   }
-
-  .summary {
-    grid-template-columns: 1fr;
-  }
-
-  .form-section form {
-    flex-direction: column;
-  }
-
-  .form-section input,
-  .form-section select,
-  .form-section button {
-    width: 100%;
-  }
-
-  .transaction-item {
-    gap: 12px;
+  .cards {
+    gap: 10px;
   }
 }
-
-@media (max-width: 480px) {
-  .header h1 {
-    font-size: 27px;
+@media (max-width: 680px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .form-section,
-  .transactions {
-    padding: 20px;
+  article:first-child {
+    grid-column: span 2;
   }
-
-  .transaction-item span:first-child {
-    min-width: 100%;
+  article:first-child strong {
+    font-size: 30px;
   }
+  article,
+  section,
+  aside {
+    padding: 16px;
+  }
+  .brand {
+    font-size: 19px;
+    gap: 6px;
+  }
+  .primary {
+    padding: 11px;
+    font-size: 13px;
+  }
+  h1 {
+    font-size: 23px;
+  }
+  .heading {
+    margin: 22px 0 16px;
+  }
+  .tools {
+    display: grid;
+    grid-template-columns: 100%;
+  }
+  .entry {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    gap: 4px;
+  }
+  .entry > b {
+    grid-row: 1;
+    grid-column: 3/5;
+    margin: 0;
+    text-align: right;
+  }
+  .details,
+  .entry .badge {
+    grid-row: 1/3;
+  }
+  .entry button {
+    padding: 6px;
+  }
+  article div {
+    gap: 5px;
+    font-size: 13px;
+  }
+  article .badge {
+    width: 28px;
+    height: 28px;
+  }
+}
+.heading .control {
+  min-width: 0;
+  max-width: 58%;
+}
+.control:focus-within {
+  outline: 2px solid #087768;
+}
+.control input:focus,
+.control select:focus {
+  outline: none;
 }

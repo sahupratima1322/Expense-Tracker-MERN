@@ -1,204 +1,311 @@
-import { useState, useEffect } from "react";
+﻿import { useEffect, useState } from "react";
 import axios from "axios";
+import {
+  Layers,
+  Plus,
+  ArrowDownLeft,
+  ArrowUpRight,
+  Wallet,
+  Search,
+  Pencil,
+  Trash2,
+  CalendarDays,
+} from "lucide-react";
+import Editor from "./Editor";
+import { categories, money, normalize, summarize } from "./ledger";
 import "./App.css";
 
-function App() {
-  const [description, setDescription] = useState("");
-  const [amount, setAmount] = useState("");
-  const [type, setType] = useState("");
-  const [transactions, setTransactions] = useState([]);
-  const [error, setError] = useState("");
-  const [editId, setEditId] = useState(null);
-
-  const API_URL = "http://localhost:5000/api/transactions";
-
-  useEffect(() => {
-    fetchTransactions();
-  }, []);
-
-  async function fetchTransactions() {
-    try {
-      const response = await axios.get(API_URL);
-      setTransactions(response.data);
-      setError("");
-    } catch (error) {
-      setError("Unable to load transactions. Please check the backend.");
-    }
-  }
-
-  async function handleSubmit(event) {
-    event.preventDefault();
-
-    const transactionData = {
-      description,
-      amount: Number(amount),
-      type,
-    };
-
-    try {
-      if (editId) {
-        await axios.put(`${API_URL}/${editId}`, transactionData);
-        setError("");
-      } else {
-        await axios.post(API_URL, transactionData);
-        setError("");
-      }
-
-      setDescription("");
-      setAmount("");
-      setType("");
-      setEditId(null);
-
-      await fetchTransactions();
-    } catch (error) {
-      setError(error.response?.data?.message || "Unable to save transaction");
-    }
-  }
-
-  function handleEdit(item) {
-    setDescription(item.description);
-    setAmount(item.amount.toString());
-    setType(item.type);
-    setEditId(item._id);
-
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  function handleCancelEdit() {
-    setDescription("");
-    setAmount("");
-    setType("");
-    setEditId(null);
-    setError("");
-  }
-
-  async function handleDelete(id) {
-    const confirmDelete = window.confirm(
-      "Are you sure you want to delete this transaction?",
-    );
-
-    if (!confirmDelete) {
-      return;
-    }
-
-    try {
-      await axios.delete(`${API_URL}/${id}`);
-      await fetchTransactions();
-      setError("");
-    } catch (error) {
-      setError(error.response?.data?.message || "Unable to delete transaction");
-    }
-  }
-
-  // Calculate totals
-  const totalIncome = transactions
-    .filter((item) => item.type === "income")
-    .reduce((total, item) => total + item.amount, 0);
-
-  const totalExpenses = transactions
-    .filter((item) => item.type === "expense")
-    .reduce((total, item) => total + item.amount, 0);
-
-  const balance = totalIncome - totalExpenses;
-
+const api = axios.create({
+  baseURL:
+    import.meta.env.VITE_API_URL || "http://127.0.0.1:5000/api/transactions",
+  timeout: 12000,
+});
+function Breakdown({ groups, expense }) {
+  const entries = Object.entries(groups).sort((a, b) => b[1] - a[1]);
+  let start = 0;
+  const stops = entries.map(([name, value]) => {
+    const end = start + (value / expense) * 100;
+    const stop = categories[name][1] + " " + start + "% " + end + "%";
+    start = end;
+    return stop;
+  });
   return (
-    <div className="app">
-      <header className="header">
-        <h1>Expense Tracker</h1>
-        <p>Manage your income and expenses easily.</p>
-      </header>
-
-      <section className="summary">
-        <div className="card">
-          <h3>Total Balance</h3>
-          <h2 className="balance">₹{balance}</h2>
+    <aside>
+      <h2>Spending by category</h2>
+      <div
+        className="ring"
+        style={{
+          background: expense
+            ? "conic-gradient(" + stops.join(",") + ")"
+            : "#edf1f3",
+        }}
+      >
+        <div>
+          <small>Total spent</small>
+          <strong>{money(expense)}</strong>
         </div>
-
-        <div className="card">
-          <h3>Total Income</h3>
-          <h2 className="income">₹{totalIncome}</h2>
+      </div>
+      {!expense && <p>Add an expense to see your breakdown.</p>}
+      {entries.map(([name, value]) => (
+        <div className="legend" key={name}>
+          <i style={{ background: categories[name][1] }} />
+          {name}
+          <small>{Math.round((value / expense) * 100)}%</small>
+          <b>{money(value)}</b>
         </div>
-
-        <div className="card">
-          <h3>Total Expenses</h3>
-          <h2 className="expense">₹{totalExpenses}</h2>
-        </div>
-      </section>
-
-      <section className="form-section">
-        <h2>{editId ? "Edit Transaction" : "Add New Transaction"}</h2>
-
-        <form onSubmit={handleSubmit}>
-          <input
-            type="text"
-            placeholder="Enter description"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            required
-          />
-
-          <input
-            type="number"
-            placeholder="Enter amount"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            min="0.01"
-            step="0.01"
-            required
-          />
-
-          <select
-            value={type}
-            onChange={(e) => setType(e.target.value)}
-            required
-          >
-            <option value="">Select type</option>
-            <option value="income">Income</option>
-            <option value="expense">Expense</option>
-          </select>
-
-          <button type="submit">
-            {editId ? "Update Transaction" : "Add Transaction"}
-          </button>
-
-          {editId && (
-            <button type="button" onClick={handleCancelEdit}>
-              Cancel
-            </button>
-          )}
-        </form>
-
-        {error && <p className="error">{error}</p>}
-      </section>
-
-      <section className="transactions">
-        <h2>Recent Transactions</h2>
-
-        {transactions.length === 0 ? (
-          <p>No transactions added yet.</p>
-        ) : (
-          transactions.map((item) => (
-            <div className="transaction-item" key={item._id}>
-              <span>{item.description}</span>
-
-              <span className={item.type}>
-                {item.type === "income" ? "+" : "-"}₹{item.amount}
-              </span>
-
-              <button onClick={() => handleEdit(item)}>Edit</button>
-
-              <button
-                className="delete-button"
-                onClick={() => handleDelete(item._id)}
-              >
-                Delete
-              </button>
-            </div>
-          ))
-        )}
-      </section>
+      ))}
+    </aside>
+  );
+}
+function Entry({ item, open }) {
+  const [Icon, color] = categories[item.category];
+  return (
+    <div className="entry">
+      <span className="badge" style={{ color, background: color + "17" }}>
+        <Icon />
+      </span>
+      <div className="details">
+        <b>{item.description}</b>
+        <small>
+          {item.category} ·{" "}
+          {new Date(item.date + "T12:00").toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          })}
+        </small>
+      </div>
+      <b className={item.type}>
+        {item.type === "income" ? "+" : "−"}
+        {money(item.paise)}
+      </b>
+      <button
+        aria-label={"Edit " + item.description}
+        onClick={() => open({ item })}
+      >
+        <Pencil />
+      </button>
+      <button
+        aria-label={"Delete " + item.description}
+        onClick={() => open({ item, remove: true })}
+      >
+        <Trash2 />
+      </button>
     </div>
   );
 }
-
-export default App;
+export default function App() {
+  const [rows, setRows] = useState([]);
+  const [status, setStatus] = useState("loading");
+  const [attempt, retry] = useState(0);
+  const [query, search] = useState("");
+  const [filter, select] = useState("all");
+  const [month, period] = useState("");
+  const [editor, open] = useState(null);
+  const [notice, notify] = useState("");
+  useEffect(() => {
+    const controller = new AbortController();
+    api
+      .get("", { signal: controller.signal })
+      .then(({ data }) => {
+        setRows(data.map(normalize));
+        setStatus("ready");
+      })
+      .catch((err) => {
+        if (!axios.isCancel(err)) setStatus("error");
+      });
+    return () => controller.abort();
+  }, [attempt]);
+  useEffect(() => {
+    const timer = setTimeout(() => notify(""), 3500);
+    return () => clearTimeout(timer);
+  }, [notice]);
+  async function save(values) {
+    const id = editor.item._id;
+    if (editor.remove) {
+      await api.delete("/" + id);
+      setRows((prev) => prev.filter((r) => r._id !== id));
+      notify("Transaction deleted");
+    } else {
+      const { data } = id
+        ? await api.put("/" + id, values)
+        : await api.post("", values);
+      setRows((prev) => [
+        normalize(data.transaction),
+        ...prev.filter((r) => r._id !== id),
+      ]);
+      search("");
+      select("all");
+      if (month) period(values.date.slice(0, 7));
+      notify(id ? "Changes saved" : "Transaction added");
+    }
+    open(null);
+  }
+  const months = [...new Set(rows.map((r) => r.date.slice(0, 7)))]
+    .sort()
+    .reverse();
+  const selected = months.includes(month) ? month : "";
+  const current = rows.filter((r) => r.date.startsWith(selected));
+  const totals = summarize(current);
+  const visible = current
+    .filter(
+      (r) =>
+        (filter === "all" || r.type === filter) &&
+        (r.description + " " + r.category)
+          .toLowerCase()
+          .includes(query.trim().toLowerCase()),
+    )
+    .sort((a, b) => b.date.localeCompare(a.date));
+  return (
+    <>
+      <header>
+        <div className="row wrap">
+          <div className="brand">
+            <span>
+              <Layers />
+            </span>
+            Ledger
+          </div>
+          <button
+            className="primary"
+            disabled={status !== "ready"}
+            onClick={() => open({ item: {} })}
+          >
+            <Plus />
+            Add transaction
+          </button>
+        </div>
+      </header>
+      <main className="wrap">
+        <div className="row heading">
+          <h1>Overview</h1>
+          <label className="control">
+            <CalendarDays />
+            <select
+              aria-label="Period"
+              value={selected}
+              onChange={(e) => period(e.target.value)}
+            >
+              <option value="">All time</option>
+              {months.map((m) => (
+                <option key={m} value={m}>
+                  {new Date(m + "-01T12:00").toLocaleDateString("en-GB", {
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        {status === "loading" ? (
+          <p>Loading transactions…</p>
+        ) : status === "error" ? (
+          <section role="alert">
+            Couldn’t load transactions. Check that the API and MongoDB are
+            running.
+            <button
+              onClick={() => {
+                setStatus("loading");
+                retry(attempt + 1);
+              }}
+            >
+              Try again
+            </button>
+          </section>
+        ) : (
+          <>
+            <div className="cards">
+              {[
+                ["Balance", totals.income - totals.expense, Wallet],
+                ["Income", totals.income, ArrowDownLeft],
+                ["Expenses", totals.expense, ArrowUpRight],
+              ].map(([label, value, Icon]) => (
+                <article key={label}>
+                  <div>
+                    <span className="badge">
+                      <Icon />
+                    </span>
+                    {label}
+                  </div>
+                  <strong>{money(value)}</strong>
+                </article>
+              ))}
+            </div>
+            <div className="panels">
+              <section>
+                <div className="row">
+                  <h2>
+                    Transactions <span>{visible.length}</span>
+                  </h2>
+                </div>
+                <div className="tools">
+                  <label className="control">
+                    <Search />
+                    <input
+                      type="search"
+                      aria-label="Search transactions"
+                      placeholder="Search transactions"
+                      value={query}
+                      onChange={(e) => search(e.target.value)}
+                    />
+                  </label>
+                  <div className="tabs">
+                    {["all", "income", "expense"].map((t) => (
+                      <button
+                        key={t}
+                        aria-pressed={filter === t}
+                        onClick={() => select(t)}
+                      >
+                        {t}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {visible.map((item) => (
+                  <Entry key={item._id} item={item} open={open} />
+                ))}
+                {!visible.length && (
+                  <div className="empty">
+                    <Wallet />
+                    <h2>
+                      {rows.length
+                        ? "No matching transactions"
+                        : "Start your ledger"}
+                    </h2>
+                    {rows.length ? (
+                      <button
+                        onClick={() => {
+                          search("");
+                          select("all");
+                        }}
+                      >
+                        Clear filters
+                      </button>
+                    ) : (
+                      <>
+                        <p>
+                          Record your first income or expense to see your
+                          balance.
+                        </p>
+                        <button
+                          className="primary"
+                          onClick={() => open({ item: {} })}
+                        >
+                          Add your first transaction
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
+              </section>
+              <Breakdown {...totals} />
+            </div>
+          </>
+        )}
+      </main>
+      {editor && <Editor {...editor} save={save} close={() => open(null)} />}
+      {notice && <div role="status">{notice}</div>}
+    </>
+  );
+}

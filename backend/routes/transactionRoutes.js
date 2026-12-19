@@ -1,154 +1,76 @@
-const express = require("express");
+﻿const router = require("express").Router();
 const mongoose = require("mongoose");
-const router = express.Router();
-
 const Transaction = require("../models/Transaction");
 
-// Common validation function
-function validateTransaction(description, amount, type) {
+router.param("id", (req, res, next, id) => {
+  if (!mongoose.isObjectIdOrHexString(id))
+    return res.status(400).json({ message: "Invalid transaction ID." });
+  next();
+});
+function validate(req, res, next) {
+  const { description, amount, type, date, category } = req.body ?? {};
+  const invalid = (message) => res.status(400).json({ message });
   if (
     typeof description !== "string" ||
     !description.trim() ||
-    amount === undefined ||
-    amount === null ||
-    amount === "" ||
-    !type
-  ) {
-    return "Please fill all fields";
-  }
-
-  if (!Number.isFinite(Number(amount)) || Number(amount) <= 0) {
-    return "Amount must be greater than zero";
-  }
-
-  if (!["income", "expense"].includes(type)) {
-    return "Type must be income or expense";
-  }
-
-  return null;
-}
-
-// Common error handler
-function handleError(res, error) {
-  if (error.name === "ValidationError" || error.name === "CastError") {
-    return res.status(400).json({ message: error.message });
-  }
-
-  return res.status(500).json({
-    message: "Internal server error",
-  });
-}
-
-// GET API - Fetch all transactions
-router.get("/", async (req, res) => {
-  try {
-    const transactions = await Transaction.find().sort({ createdAt: -1 });
-
-    res.status(200).json(transactions);
-  } catch (error) {
-    handleError(res, error);
-  }
-});
-
-// POST API - Add transaction
-router.post("/", async (req, res) => {
-  try {
-    const { description, amount, type } = req.body;
-
-    const validationError = validateTransaction(description, amount, type);
-
-    if (validationError) {
-      return res.status(400).json({ message: validationError });
-    }
-
-    const newTransaction = new Transaction({
-      description: description.trim(),
-      amount: Number(amount),
-      type,
-    });
-
-    const savedTransaction = await newTransaction.save();
-
-    res.status(201).json({
-      message: "Transaction added successfully",
-      transaction: savedTransaction,
-    });
-  } catch (error) {
-    handleError(res, error);
-  }
-});
-
-// PUT API - Update transaction
-router.put("/:id", async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { description, amount, type } = req.body;
-
-    if (!mongoose.isValidObjectId(id)) {
-      return res.status(400).json({
-        message: "Invalid transaction ID",
-      });
-    }
-
-    const validationError = validateTransaction(description, amount, type);
-
-    if (validationError) {
-      return res.status(400).json({ message: validationError });
-    }
-
-    const updatedTransaction = await Transaction.findByIdAndUpdate(
-      id,
-      {
-        description: description.trim(),
-        amount: Number(amount),
-        type,
-      },
-      {
-        new: true,
-        runValidators: true,
-      },
+    description.trim().length > 100
+  )
+    return invalid("Enter a description of 1 to 100 characters.");
+  if (
+    !Number.isFinite(amount) ||
+    amount <= 0 ||
+    amount > 999999999.99 ||
+    Number(amount.toFixed(2)) !== amount
+  )
+    return invalid(
+      "Enter a positive amount below INR 1 billion with at most two decimal places.",
     );
-
-    if (!updatedTransaction) {
-      return res.status(404).json({
-        message: "Transaction not found",
-      });
-    }
-
-    res.status(200).json({
-      message: "Transaction updated successfully",
-      transaction: updatedTransaction,
-    });
-  } catch (error) {
-    handleError(res, error);
-  }
+  if (!["expense", "income"].includes(type))
+    return invalid("Select income or expense.");
+  if (
+    category !== undefined &&
+    !Transaction.schema.path("category").enumValues.includes(category)
+  )
+    return invalid("Choose a valid category.");
+  if (
+    date !== undefined &&
+    (typeof date !== "string" ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+      !Number.isFinite(Date.parse(date)) ||
+      new Date(date).toISOString().slice(0, 10) !== date)
+  )
+    return invalid("Enter a valid calendar date.");
+  res.locals.fields = {
+    description: description.trim(),
+    amount,
+    type,
+    category,
+    date,
+  };
+  next();
+}
+router.get("/", async (req, res) =>
+  res.json(await Transaction.find().sort({ createdAt: -1 })),
+);
+router.post("/", validate, async (req, res) => {
+  const transaction = await Transaction.create(res.locals.fields);
+  res
+    .status(201)
+    .json({ transaction, message: "Transaction added successfully" });
 });
-
-// DELETE API - Delete transaction
+router.put("/:id", validate, async (req, res) => {
+  const transaction = await Transaction.findByIdAndUpdate(
+    req.params.id,
+    res.locals.fields,
+    { returnDocument: "after", runValidators: true },
+  );
+  if (!transaction)
+    return res.status(404).json({ message: "Transaction not found." });
+  res.json({ transaction, message: "Transaction updated successfully" });
+});
 router.delete("/:id", async (req, res) => {
-  try {
-    const { id } = req.params;
-
-    if (!mongoose.isValidObjectId(id)) {
-      return res.status(400).json({
-        message: "Invalid transaction ID",
-      });
-    }
-
-    const deletedTransaction = await Transaction.findByIdAndDelete(id);
-
-    if (!deletedTransaction) {
-      return res.status(404).json({
-        message: "Transaction not found",
-      });
-    }
-
-    res.status(200).json({
-      message: "Transaction deleted successfully",
-    });
-  } catch (error) {
-    handleError(res, error);
-  }
+  if (!(await Transaction.findByIdAndDelete(req.params.id)))
+    return res.status(404).json({ message: "Transaction not found." });
+  res.json({ message: "Transaction deleted successfully" });
 });
-
 module.exports = router;

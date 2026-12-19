@@ -6,6 +6,7 @@ const transactionSchema = new mongoose.Schema(
       type: String,
       required: true,
       trim: true,
+      maxlength: 100,
     },
 
     amount: {
@@ -14,6 +15,20 @@ const transactionSchema = new mongoose.Schema(
       min: 0.01,
     },
 
+    category: {
+      type: String,
+      enum: [
+        "Food",
+        "Transport",
+        "Housing",
+        "Shopping",
+        "Health",
+        "Salary",
+        "Other",
+      ],
+      default: "Other",
+    },
+    date: String,
     type: {
       type: String,
       required: true,
