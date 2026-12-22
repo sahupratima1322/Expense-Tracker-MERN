@@ -50,17 +50,22 @@ function validate(req, res, next) {
   next();
 }
 router.get("/", async (req, res) =>
-  res.json(await Transaction.find().sort({ createdAt: -1 })),
+  res.json(
+    await Transaction.find({ owner: req.user._id }).sort({ createdAt: -1 }),
+  ),
 );
 router.post("/", validate, async (req, res) => {
-  const transaction = await Transaction.create(res.locals.fields);
+  const transaction = await Transaction.create({
+    ...res.locals.fields,
+    owner: req.user._id,
+  });
   res
     .status(201)
     .json({ transaction, message: "Transaction added successfully" });
 });
 router.put("/:id", validate, async (req, res) => {
-  const transaction = await Transaction.findByIdAndUpdate(
-    req.params.id,
+  const transaction = await Transaction.findOneAndUpdate(
+    { _id: req.params.id, owner: req.user._id },
     res.locals.fields,
     { returnDocument: "after", runValidators: true },
   );
@@ -69,7 +74,12 @@ router.put("/:id", validate, async (req, res) => {
   res.json({ transaction, message: "Transaction updated successfully" });
 });
 router.delete("/:id", async (req, res) => {
-  if (!(await Transaction.findByIdAndDelete(req.params.id)))
+  if (
+    !(await Transaction.findOneAndDelete({
+      _id: req.params.id,
+      owner: req.user._id,
+    }))
+  )
     return res.status(404).json({ message: "Transaction not found." });
   res.json({ message: "Transaction deleted successfully" });
 });

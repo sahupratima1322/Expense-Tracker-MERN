@@ -1,0 +1,149 @@
+.welcome {
+  display: grid;
+  grid-template-columns: 48% 1fr;
+  background: white;
+  min-height: 100svh;
+  padding: 18px;
+}
+.scene {
+  border-radius: 24px;
+  padding: clamp(30px, 5vw, 90px);
+  background: #bedfd5 url(/valley.svg) center/cover no-repeat;
+  color: #093f3d;
+  position: relative;
+  overflow: hidden;
+}
+.slogan {
+  margin-top: clamp(24px, 6vh, 80px);
+  font-size: clamp(44px, 5vw, 86px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.055em;
+}
+.access {
+  display: grid;
+  place-items: center;
+  padding: 44px 20px;
+}
+.access > div {
+  width: min(100%, 395px);
+}
+.access h1 {
+  font-size: 36px;
+  letter-spacing: -1.6px;
+  margin: 0;
+}
+.access p {
+  font-size: 15px;
+  margin: 10px 0;
+}
+.access p:last-child {
+  text-align: center;
+}
+.welcome form,
+.profile form {
+  margin: 34px 0 24px;
+  gap: 21px;
+}
+:is(.welcome, .profile) form :is(label div, .secret) {
+  position: relative;
+  margin-top: 8px;
+}
+:is(.welcome, .profile) form div > svg,
+.secret button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 15px;
+  color: #75858d;
+}
+.secret button {
+  left: auto;
+  right: 5px;
+}
+:is(.welcome, .profile) form input {
+  height: 51px;
+  padding: 0 43px;
+  outline-color: #087768;
+}
+:is(.welcome, .profile) .primary {
+  height: 51px;
+  font-size: 15px;
+  margin-top: 5px;
+}
+a {
+  color: #087768;
+  font-weight: 800;
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+nav {
+  display: flex;
+  gap: 6px;
+}
+nav a {
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: #576978;
+}
+nav a[aria-current] {
+  background: #e3f5ef;
+  color: #066558;
+}
+.profile {
+  max-width: 520px;
+  margin: auto;
+}
+.profile input:read-only {
+  background: #f5f7f9;
+}
+.heading b {
+  overflow-wrap: anywhere;
+}
+.loading {
+  text-align: center;
+  margin-top: 40vh;
+}
+@media (max-width: 800px) {
+  .welcome {
+    grid-template-columns: 100%;
+    grid-template-rows: auto 1fr;
+    padding: 10px;
+  }
+  .scene {
+    padding: 24px;
+    background-size: cover;
+    background-position: center 56%;
+    border-radius: 16px;
+  }
+  .scene .brand {
+    width: max-content;
+    background: #ffffffed;
+    padding: 6px 13px 6px 6px;
+    border-radius: 14px;
+  }
+  .slogan {
+    display: none;
+  }
+  .access {
+    padding: 36px 14px;
+  }
+  .access h1 {
+    font-size: 30px;
+  }
+  header .row {
+    flex-wrap: wrap;
+  }
+  nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    margin-top: 8px;
+  }
+  nav a {
+    padding: 9px 6px;
+    font-size: 13px;
+  }
+}

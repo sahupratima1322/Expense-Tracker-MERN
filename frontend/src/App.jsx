@@ -15,11 +15,8 @@ import Editor from "./Editor";
 import { categories, money, normalize, summarize } from "./ledger";
 import "./App.css";
 
-const api = axios.create({
-  baseURL:
-    import.meta.env.VITE_API_URL || "http://127.0.0.1:5000/api/transactions",
-  timeout: 12000,
-});
+import Account, { Profile } from "./Account";
+import { api } from "./api";
 function Breakdown({ groups, expense }) {
   const entries = Object.entries(groups).sort((a, b) => b[1] - a[1]);
   let start = 0;
@@ -95,6 +92,18 @@ function Entry({ item, open }) {
   );
 }
 export default function App() {
+  return (
+    <Account>
+      {(user, page, update, logout) => (
+        <Dashboard user={user} page={page} update={update} logout={logout} />
+      )}
+    </Account>
+  );
+}
+
+function Dashboard({ user, page, update, logout }) {
+  const profile = page === "#profile";
+  const history = page === "#transactions";
   const [rows, setRows] = useState([]);
   const [status, setStatus] = useState("loading");
   const [attempt, retry] = useState(0);
@@ -166,6 +175,20 @@ export default function App() {
             </span>
             Ledger
           </div>
+          <nav>
+            <a
+              href="#overview"
+              aria-current={!profile && !history ? "page" : undefined}
+            >
+              Overview
+            </a>
+            <a href="#transactions" aria-current={history ? "page" : undefined}>
+              Transactions
+            </a>
+            <a href="#profile" aria-current={profile ? "page" : undefined}>
+              Profile
+            </a>
+          </nav>
           <button
             className="primary"
             disabled={status !== "ready"}
@@ -178,27 +201,35 @@ export default function App() {
       </header>
       <main className="wrap">
         <div className="row heading">
-          <h1>Overview</h1>
-          <label className="control">
-            <CalendarDays />
-            <select
-              aria-label="Period"
-              value={selected}
-              onChange={(e) => period(e.target.value)}
-            >
-              <option value="">All time</option>
-              {months.map((m) => (
-                <option key={m} value={m}>
-                  {new Date(m + "-01T12:00").toLocaleDateString("en-GB", {
-                    month: "long",
-                    year: "numeric",
-                  })}
-                </option>
-              ))}
-            </select>
-          </label>
+          <h1>
+            {profile ? "My profile" : history ? "Transactions" : "Overview"}
+          </h1>
+          {profile ? (
+            <b>{user.name}</b>
+          ) : (
+            <label className="control">
+              <CalendarDays />
+              <select
+                aria-label="Period"
+                value={selected}
+                onChange={(e) => period(e.target.value)}
+              >
+                <option value="">All time</option>
+                {months.map((m) => (
+                  <option key={m} value={m}>
+                    {new Date(m + "-01T12:00").toLocaleDateString("en-GB", {
+                      month: "long",
+                      year: "numeric",
+                    })}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
-        {status === "loading" ? (
+        {profile ? (
+          <Profile user={user} update={update} logout={logout} />
+        ) : status === "loading" ? (
           <p>Loading transactions…</p>
         ) : status === "error" ? (
           <section role="alert">
@@ -215,57 +246,68 @@ export default function App() {
           </section>
         ) : (
           <>
-            <div className="cards">
-              {[
-                ["Balance", totals.income - totals.expense, Wallet],
-                ["Income", totals.income, ArrowDownLeft],
-                ["Expenses", totals.expense, ArrowUpRight],
-              ].map(([label, value, Icon]) => (
-                <article key={label}>
-                  <div>
-                    <span className="badge">
-                      <Icon />
-                    </span>
-                    {label}
-                  </div>
-                  <strong>{money(value)}</strong>
-                </article>
-              ))}
-            </div>
-            <div className="panels">
+            {!history && (
+              <div className="cards">
+                {[
+                  ["Balance", totals.income - totals.expense, Wallet],
+                  ["Income", totals.income, ArrowDownLeft],
+                  ["Expenses", totals.expense, ArrowUpRight],
+                ].map(([label, value, Icon]) => (
+                  <article key={label}>
+                    <div>
+                      <span className="badge">
+                        <Icon />
+                      </span>
+                      {label}
+                    </div>
+                    <strong>{money(value)}</strong>
+                  </article>
+                ))}
+              </div>
+            )}
+            <div className={history ? "" : "panels"}>
               <section>
                 <div className="row">
                   <h2>
-                    Transactions <span>{visible.length}</span>
+                    {history ? "All entries" : "Recent transactions"}{" "}
+                    <span>{history ? visible.length : current.length}</span>
                   </h2>
                 </div>
-                <div className="tools">
-                  <label className="control">
-                    <Search />
-                    <input
-                      type="search"
-                      aria-label="Search transactions"
-                      placeholder="Search transactions"
-                      value={query}
-                      onChange={(e) => search(e.target.value)}
-                    />
-                  </label>
-                  <div className="tabs">
-                    {["all", "income", "expense"].map((t) => (
-                      <button
-                        key={t}
-                        aria-pressed={filter === t}
-                        onClick={() => select(t)}
-                      >
-                        {t}
-                      </button>
-                    ))}
+                {!history && <a href="#transactions">View all</a>}
+                {history && (
+                  <div className="tools">
+                    <label className="control">
+                      <Search />
+                      <input
+                        type="search"
+                        aria-label="Search transactions"
+                        placeholder="Search transactions"
+                        value={query}
+                        onChange={(e) => search(e.target.value)}
+                      />
+                    </label>
+                    <div className="tabs">
+                      {["all", "income", "expense"].map((t) => (
+                        <button
+                          key={t}
+                          aria-pressed={filter === t}
+                          onClick={() => select(t)}
+                        >
+                          {t}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
-                {visible.map((item) => (
+                )}
+                {(history
+                  ? visible
+                  : current
+                      .toSorted((a, b) => b.date.localeCompare(a.date))
+                      .slice(0, 5)
+                ).map((item) => (
                   <Entry key={item._id} item={item} open={open} />
                 ))}
-                {!visible.length && (
+                {!(history ? visible : current).length && (
                   <div className="empty">
                     <Wallet />
                     <h2>
@@ -299,7 +341,7 @@ export default function App() {
                   </div>
                 )}
               </section>
-              <Breakdown {...totals} />
+              {!history && <Breakdown {...totals} />}
             </div>
           </>
         )}

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 940" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b5ded5"/><stop offset=".56" stop-color="#fff0c6"/><stop offset="1" stop-color="#68b6ab"/></linearGradient>
+<linearGradient id="lake" x2="0" y2="1"><stop stop-color="#ffedbb"/><stop offset="1" stop-color="#36948c"/></linearGradient>
+<filter id="grain"><feTurbulence baseFrequency=".63" numOctaves="3" stitchTiles="stitch"/></filter>
+<path id="pine" d="M0 0l-8 29 4-2-10 23 7-3-13 26 10-4-15 32H25L10 69l10 4L7 47l7 3L4 27l4 2Z"/>
+<g id="grove"><use href="#pine"/><use href="#pine" transform="translate(23 29) scale(.85)"/><use href="#pine" transform="translate(44 -27) scale(1.5)"/><use href="#pine" transform="translate(70 10) scale(1.1)"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0H700V940H0Z"/>
+<circle cx="455" cy="483" r="101" fill="#fffbdc"/>
+<path fill="#a2c8b4" d="M0 490L120 422 180 451 207 449 375 536 480 505 535 480 700 430V700H0Z"/>
+<path fill="#6fb1a0" d="M0 485L147 526 277 558 385 573 493 530 562 515 700 450V680H0Z"/>
+<path fill="#398f85" d="M0 429Q120 510 186 529T441 617L700 539V690H0Z"/>
+<path fill="#19746f" d="M700 505Q607 552 522 570T280 660H700Z"/>
+<path fill="url(#lake)" d="M0 637H700V940H0Z"/>
+<path fill="#fff6ce" d="M336 661h156l-83 5zm-44 27h165l-101 5zm101 31h145l-100 4zm-148 20h200l-160 6zm119 41h216l-119 5z"/>
+<g fill="#105954"><path d="M0 523Q92 566 130 597T347 644L0 692Z"/><use href="#grove" transform="translate(80 543) scale(.55)"/><use href="#grove" transform="translate(132 572) scale(.4)"/></g>
+<g fill="#094a48"><path d="M700 563Q611 661 420 693L700 725Z"/><use href="#grove" transform="translate(596 559) scale(.92)"/><use href="#grove" transform="translate(536 616) scale(.5)"/></g>
+<g fill="#063b3a"><path d="M0 655Q198 743 279 812T700 877V940H0Z"/><use href="#grove" transform="translate(0 499) scale(2.7)"/><use href="#grove" transform="translate(154 662) scale(1.4)"/><use href="#grove" transform="translate(250 760) scale(.8)"/></g>
+<g fill="#052f32"><path d="M700 705Q610 803 495 841T175 940H700Z"/><use href="#grove" transform="translate(584 552) scale(3)"/><use href="#grove" transform="translate(486 740) scale(1.4)"/></g>
+<path stroke="#175954" stroke-width="3" fill="none" d="M272 407q12 0 18 8 4-11 18-15m-67-14q8 0 13 6 4-9 12-10m56-12q11 1 16 8 5-10 18-12"/>
+<path filter="url(#grain)" opacity=".13" d="M0 0H700V940H0Z"/>
+</svg>

@@ -5,7 +5,13 @@ const app = express();
 app.use(require("cors")({ origin: /^http:\/\/(localhost|127\.0\.0\.1):\d+$/ }));
 app.use(express.json());
 app.get("/", (_, res) => res.send("Expense Tracker Backend is running!"));
-app.use("/api/transactions", require("./routes/transactionRoutes"));
+const accounts = require("./routes/accounts");
+app.use("/api/auth", accounts.router);
+app.use(
+  "/api/transactions",
+  accounts.authenticate,
+  require("./routes/transactionRoutes"),
+);
 app.use((error, req, res, next) => {
   if (res.headersSent) return next(error);
   if (error.status === 400)

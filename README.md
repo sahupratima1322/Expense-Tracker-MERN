@@ -9,7 +9,7 @@ Ledger is a personal expense tracker built with MongoDB, Express, React and Node
 - Add income and expenses with a description, amount in INR, category and date.
 - Edit a record or confirm its deletion. The form preserves your entries while you correct validation errors.
 - Switch between all time and a month with recorded activity. Balance equals income minus expenses for that period.
-- Search descriptions and categories or filter by transaction type. These filters narrow the list while keeping the period totals and chart visible.
+- Search descriptions and categories or filter by transaction type. These filters narrow the list on the Transactions screen.
 - Compare expense categories by amount and percentage on desktop or mobile.
 
 ## Run locally
@@ -53,7 +53,7 @@ Open the URL printed by Vite, usually [localhost:5173](http://localhost:5173). A
 
 | Method | Path | Successful response |
 | --- | --- | --- |
-| GET | /api/transactions | 200 with all records |
+| GET | /api/transactions | 200 with your records |
 | POST | /api/transactions | 201 with the saved record |
 | PUT | /api/transactions/:id | 200 with the updated record |
 | DELETE | /api/transactions/:id | 200 with confirmation |
@@ -72,6 +72,10 @@ Example POST or PUT body
 
 Descriptions must contain 1–100 characters after trimming. Amounts must be positive JSON numbers below ₹1 billion with at most two decimal places. Type must be `income` or `expense`. The API checks supplied calendar dates and categories. Older records without these fields display their creation day and the category Other. Invalid input returns 400, and a missing record returns 404.
 
+## Accounts
+
+POST /api/auth/register accepts name, email and password (8 to 128 characters). POST /api/auth/login accepts email and password. Both return a user and token. Send Authorization: Bearer <token> for transactions, GET or PUT /api/auth/profile and POST /api/auth/logout.
+
 ## Testing
 
 With MongoDB running, execute these from the repository root.
@@ -84,11 +88,11 @@ npm.cmd --prefix frontend run build
 
 The Node integration test creates a uniquely named local test database, exercises CRUD, trimming, malformed IDs, missing records and invalid values, then removes that database.
 
-To reproduce a browser check, start with an empty month. Add ₹1,000 in income and ₹250.50 for Food. Verify a ₹749.50 balance. Search for Food and confirm the summary stays unchanged. Edit the expense to ₹300, reload and verify ₹700 remains. Cancel deletion once, then confirm it and verify the balance returns to ₹1,000.
+To reproduce a browser check, start with an empty month. Add ₹1,000 in income and ₹250.50 for Food. Verify a ₹749.50 balance. Open Transactions and search for Food. Return to Overview to check your balance. Edit the expense to ₹300, reload and verify ₹700 remains. Cancel deletion once, then confirm it and verify the balance returns to ₹1,000.
 
 ## Local usage
 
-Ledger uses a single personal ledger. Keep MongoDB and the API on loopback because the API accepts requests without signing in. The dashboard filters transactions in the browser. Refresh the page to see changes made in another tab.
+Create a profile with your name, email and password. Use Profile to edit your name or sign out. Sessions last up to 24 hours and use browser session storage. Keep the API and MongoDB on loopback for local development. Records created before accounts were introduced remain in MongoDB without an owner and are hidden from all accounts. The dashboard filters transactions in the browser. Refresh the page to see changes made in another tab.
 
 ## Code0 development activities
 
